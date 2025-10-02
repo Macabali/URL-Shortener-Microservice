@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>URL Shortener Microservice</title>
+    <link rel="stylesheet" href="/public/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>URL Shortener</h1>
+      <form id="shorten-form" method="post" action="/api/shorturl">
+        <label for="url">Enter a URL to shorten</label>
+        <input id="url" name="url" type="text" placeholder="https://example.com" required />
+        <button type="submit">Shorten</button>
+      </form>
+      <div id="result"></div>
+    </div>
+    <script>
+      const form = document.getElementById('shorten-form')
+      const result = document.getElementById('result')
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault()
+        const data = new FormData(form)
+        const resp = await fetch('/api/shorturl', { method: 'POST', body: data })
+        const json = await resp.json()
+        if (json.error) {
+          result.innerHTML = '<p class="error">' + json.error + '</p>'
+        } else {
+          const link = location.origin + '/api/shorturl/' + json.short_url
+          result.innerHTML = '<p>Original: ' + json.original_url + '</p><p>Short URL: <a href="' + link + '">' + link + '</a></p>'
+        }
+      })
+    </script>
+  </body>
+</html>
